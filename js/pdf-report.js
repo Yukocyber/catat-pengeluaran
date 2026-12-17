@@ -44,7 +44,7 @@ export function exportReportToPDF({ transactions, allTransactions, period, month
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <title>Laporan Keuangan CatatSuara</title>
+  <title>Laporan Keuangan Catat Pengeluaran</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -59,11 +59,11 @@ export function exportReportToPDF({ transactions, allTransactions, period, month
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
-      border-bottom: 2px solid #0d9488;
+      border-bottom: 2px solid #7c3aed;
       padding-bottom: 14px;
       margin-bottom: 20px;
     }
-    .brand { font-size: 20px; font-weight: 800; color: #0f766e; }
+    .brand { font-size: 20px; font-weight: 800; color: #6d28d9; }
     .sub { color: #64748b; font-size: 11px; margin-top: 2px; }
     .meta { text-align: right; color: #475569; font-size: 11px; }
     .kpi-grid {
@@ -88,7 +88,7 @@ export function exportReportToPDF({ transactions, allTransactions, period, month
       font-weight: 800;
       margin: 18px 0 8px;
       color: #0f172a;
-      border-left: 3px solid #0d9488;
+      border-left: 3px solid #7c3aed;
       padding-left: 8px;
     }
     .two-col {
@@ -133,7 +133,7 @@ export function exportReportToPDF({ transactions, allTransactions, period, month
 <body>
   <div class="header">
     <div>
-      <div class="brand">CatatSuara — Laporan Keuangan</div>
+      <div class="brand">Catat Pengeluaran — Laporan Keuangan</div>
       <div class="sub">Periode: ${PERIOD_LABELS[period] || 'Semua'} • Target Budget Bulanan: ${formatRupiah(monthlyBudget)}</div>
     </div>
     <div class="meta">
@@ -222,7 +222,7 @@ export function exportReportToPDF({ transactions, allTransactions, period, month
   </table>
 
   <div class="footer">
-    <span>Dibuat otomatis oleh CatatSuara (Voice &amp; Chat Finance)</span>
+    <span>Dibuat otomatis oleh Catat Pengeluaran (Voice &amp; Chat Finance)</span>
     <span>Gunakan "Save as PDF" pada dialog cetak untuk menyimpan file PDF</span>
   </div>
 </body>

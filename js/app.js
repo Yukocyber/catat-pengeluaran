@@ -30,6 +30,7 @@ let state = loadState();
 let activePeriod = 'month';
 let activeWalletFilter = null;
 let pendingReceiptDataUrl = null;
+let pendingProfileAvatar = null;
 let recInterval = null;
 let recSeconds = 0;
 let simTimer = null;
@@ -112,6 +113,21 @@ const el = {
   geminiApiKeyInput: document.getElementById('geminiApiKeyInput'),
   btnGeminiOcr: document.getElementById('btnGeminiOcr'),
   btnSubmitReceipt: document.getElementById('btnSubmitReceipt'),
+  profileGreeting: document.getElementById('profileGreeting'),
+  profileAvatarImg: document.getElementById('profileAvatarImg'),
+  profileAvatarInitial: document.getElementById('profileAvatarInitial'),
+  btnAvatarEdit: document.getElementById('btnAvatarEdit'),
+  btnEditProfile: document.getElementById('btnEditProfile'),
+  profileModal: document.getElementById('profileModal'),
+  btnCloseProfile: document.getElementById('btnCloseProfile'),
+  btnCancelProfile: document.getElementById('btnCancelProfile'),
+  profileForm: document.getElementById('profileForm'),
+  profileNameInput: document.getElementById('profileNameInput'),
+  profilePhotoInput: document.getElementById('profilePhotoInput'),
+  btnPickProfilePhoto: document.getElementById('btnPickProfilePhoto'),
+  btnRemoveProfilePhoto: document.getElementById('btnRemoveProfilePhoto'),
+  modalAvatarImg: document.getElementById('modalAvatarImg'),
+  modalAvatarInitial: document.getElementById('modalAvatarInitial'),
   toast: document.getElementById('toast'),
   paneChat: document.getElementById('paneChat'),
   paneDashboard: document.getElementById('paneDashboard')
@@ -179,13 +195,18 @@ function renderChat() {
         bubbleHtml = `
           <div class="bubble vn-bubble">
             <div class="vn-top">
-              <button class="vn-play" data-play-id="${m.id}" title="${hasAudio ? 'Putar rekaman' : 'Voice note tersimpan'}">
-                ${hasAudio ? '▶' : '🎙️'}
+              <button class="vn-play" data-play-id="${m.id}" title="${hasAudio ? 'Putar rekaman' : 'Putar voice note'}" aria-label="Putar voice note">
+                <svg class="vn-icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M8 5.14v13.72a1 1 0 0 0 1.53.85l10.8-6.86a1 1 0 0 0 0-1.7L9.53 4.29A1 1 0 0 0 8 5.14z" />
+                </svg>
+                <svg class="vn-icon-pause hidden" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <rect x="6" y="5" width="4.5" height="14" rx="1.2" />
+                  <rect x="13.5" y="5" width="4.5" height="14" rx="1.2" />
+                </svg>
               </button>
               <div class="vn-bars">${bars}</div>
               <span class="vn-dur mono">${durStr}</span>
             </div>
-            <div class="vn-transcript">"${escapeHtml(m.text)}"</div>
           </div>
         `;
       } else if (isUser && m.source === 'receipt') {
@@ -356,44 +377,25 @@ function renderInsights(monthTx, budget) {
   const dailyAvg = Math.round(totalExp / dayOfMonth);
   const projected = dailyAvg * daysInMonth;
 
-  // Find top spending category
   const catTotals = new Map();
   for (const tx of expenses) {
     catTotals.set(tx.category, (catTotals.get(tx.category) || 0) + tx.amount);
   }
-  let topCatLabel = 'Belum ada';
-  let topCatIcon = '✨';
-  if (catTotals.size > 0) {
-    const [topId, topVal] = Array.from(catTotals.entries()).sort((a, b) => b[1] - a[1])[0];
-    const meta = getCategoryMeta('expense', topId);
-    topCatIcon = meta.icon;
-    topCatLabel = `${meta.label} (${formatRupiah(topVal)})`;
+
+  if (expenses.length === 0) {
+    el.insightsStrip.innerHTML = `<span class="insight-dot">✨</span><span>Belum ada pengeluaran bulan ini. Mulai catat lewat suara, chat, atau tombol aksi cepat di atas.</span>`;
+    return;
   }
 
-  const projStatus = projected > budget ? '⚠️ Di atas budget' : '✅ Aman di bawah budget';
+  const [topId, topVal] = Array.from(catTotals.entries()).sort((a, b) => b[1] - a[1])[0];
+  const meta = getCategoryMeta('expense', topId);
+  const statusText = projected > budget
+    ? 'Perlu sedikit rem supaya tetap di bawah batas bulanan.'
+    : 'Masih aman di bawah batas bulanan.';
 
   el.insightsStrip.innerHTML = `
-    <div class="insight-pill">
-      <span class="insight-icon">${topCatIcon}</span>
-      <div>
-        <div class="insight-label">Kategori Terbesar</div>
-        <div class="insight-val">${escapeHtml(topCatLabel)}</div>
-      </div>
-    </div>
-    <div class="insight-pill">
-      <span class="insight-icon">📆</span>
-      <div>
-        <div class="insight-label">Rata-rata Harian</div>
-        <div class="insight-val mono">${formatRupiah(dailyAvg)}/hari</div>
-      </div>
-    </div>
-    <div class="insight-pill">
-      <span class="insight-icon">🔮</span>
-      <div>
-        <div class="insight-label">Proyeksi Akhir Bulan</div>
-        <div class="insight-val">${projStatus}</div>
-      </div>
-    </div>
+    <span class="insight-dot">${meta.icon}</span>
+    <span>Paling besar di <strong>${escapeHtml(meta.label)}</strong> (${formatRupiah(topVal)}) • Rata-rata <strong class="mono">${formatRupiah(dailyAvg)}/hari</strong> • ${statusText}</span>
   `;
 }
 
@@ -426,7 +428,30 @@ function renderWallets(allTransactions) {
     .join('');
 }
 
+function getProfileInitial(name) {
+  const clean = (name || 'Ilham').trim();
+  return (clean.charAt(0) || 'I').toUpperCase();
+}
+
+function renderProfile() {
+  const profile = state.profile || { name: 'Ilham', avatar: null };
+  const name = (profile.name || 'Ilham').trim() || 'Ilham';
+  el.profileGreeting.textContent = `Hi, ${name}`;
+
+  if (profile.avatar) {
+    el.profileAvatarImg.src = profile.avatar;
+    el.profileAvatarImg.classList.remove('hidden');
+    el.profileAvatarInitial.classList.add('hidden');
+  } else {
+    el.profileAvatarImg.src = '';
+    el.profileAvatarImg.classList.add('hidden');
+    el.profileAvatarInitial.textContent = getProfileInitial(name);
+    el.profileAvatarInitial.classList.remove('hidden');
+  }
+}
+
 function renderAll() {
+  renderProfile();
   renderChat();
   renderDashboard();
 }
@@ -587,7 +612,7 @@ function handleCommand(command) {
   state.messages.push({
     id: `bot_${Date.now()}`,
     role: 'bot',
-    text: 'Cara pakai CatatSuara:\n1. Tekan tombol mikrofon 🎙️ atau ketik santai di chat.\n2. Bisa gabung beberapa item sekaligus: "beli kopi 28rb sama roti 15k pake qris".\n3. Ketik "cek saldo", "ringkasan hari ini", atau "hapus terakhir" kapan saja.',
+    text: 'Cara pakai Catat Pengeluaran:\n1. Tekan tombol mikrofon 🎙️ atau ketik santai di chat.\n2. Bisa gabung beberapa item sekaligus: "beli kopi 28rb sama roti 15k pake qris".\n3. Ketik "cek saldo", "ringkasan hari ini", atau "hapus terakhir" kapan saja.',
     timestamp: now
   });
 }
@@ -751,11 +776,26 @@ el.chatStream.addEventListener('click', (e) => {
   const playBtn = e.target.closest('[data-play-id]');
   if (playBtn) {
     const url = audioUrlMap.get(playBtn.dataset.playId);
+    const playIcon = playBtn.querySelector('.vn-icon-play');
+    const pauseIcon = playBtn.querySelector('.vn-icon-pause');
     if (url) {
       const audio = new Audio(url);
-      audio.play().catch(() => {});
+      if (playIcon && pauseIcon) {
+        playIcon.classList.add('hidden');
+        pauseIcon.classList.remove('hidden');
+        audio.onended = () => {
+          pauseIcon.classList.add('hidden');
+          playIcon.classList.remove('hidden');
+        };
+      }
+      audio.play().catch(() => {
+        if (playIcon && pauseIcon) {
+          pauseIcon.classList.add('hidden');
+          playIcon.classList.remove('hidden');
+        }
+      });
     } else {
-      showToast('Ini transkrip voice note tersimpan');
+      showToast('Voice note contoh (tidak memiliki file audio)');
     }
     return;
   }
@@ -971,6 +1011,85 @@ el.btnSubmitReceipt.addEventListener('click', () => {
   processUserInput(text, { source: 'receipt', receiptDataUrl: imgData });
 });
 
+// ==========================================
+// PROFILE EDIT MODAL HANDLERS
+// ==========================================
+function syncModalAvatarPreview(avatarDataUrl, name) {
+  if (avatarDataUrl) {
+    el.modalAvatarImg.src = avatarDataUrl;
+    el.modalAvatarImg.classList.remove('hidden');
+    el.modalAvatarInitial.classList.add('hidden');
+    el.btnRemoveProfilePhoto.classList.remove('hidden');
+  } else {
+    el.modalAvatarImg.src = '';
+    el.modalAvatarImg.classList.add('hidden');
+    el.modalAvatarInitial.textContent = getProfileInitial(name);
+    el.modalAvatarInitial.classList.remove('hidden');
+    el.btnRemoveProfilePhoto.classList.add('hidden');
+  }
+}
+
+function openProfileModal() {
+  const profile = state.profile || { name: 'Ilham', avatar: null };
+  pendingProfileAvatar = profile.avatar || null;
+  el.profileNameInput.value = profile.name || 'Ilham';
+  syncModalAvatarPreview(pendingProfileAvatar, el.profileNameInput.value);
+  el.profileModal.classList.remove('hidden');
+}
+
+function closeProfileModal() {
+  el.profileModal.classList.add('hidden');
+}
+
+el.btnAvatarEdit.addEventListener('click', openProfileModal);
+el.btnEditProfile.addEventListener('click', openProfileModal);
+el.btnCloseProfile.addEventListener('click', closeProfileModal);
+el.btnCancelProfile.addEventListener('click', closeProfileModal);
+el.profileModal.addEventListener('click', (e) => {
+  if (e.target === el.profileModal) closeProfileModal();
+});
+
+el.profileNameInput.addEventListener('input', () => {
+  if (!pendingProfileAvatar) {
+    el.modalAvatarInitial.textContent = getProfileInitial(el.profileNameInput.value);
+  }
+});
+
+el.btnPickProfilePhoto.addEventListener('click', () => {
+  el.profilePhotoInput.click();
+});
+
+el.profilePhotoInput.addEventListener('change', async (e) => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  try {
+    pendingProfileAvatar = await fileToCompressedDataUrl(file, 240);
+    syncModalAvatarPreview(pendingProfileAvatar, el.profileNameInput.value);
+    showToast('Foto profil dipilih! Klik Simpan Profil');
+  } catch (err) {
+    showToast(err.message || 'Gagal memuat foto profil');
+  }
+  el.profilePhotoInput.value = '';
+});
+
+el.btnRemoveProfilePhoto.addEventListener('click', () => {
+  pendingProfileAvatar = null;
+  syncModalAvatarPreview(null, el.profileNameInput.value);
+});
+
+el.profileForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const nextName = el.profileNameInput.value.trim() || 'Ilham';
+  state.profile = {
+    name: nextName,
+    avatar: pendingProfileAvatar
+  };
+  saveState(state);
+  renderProfile();
+  closeProfileModal();
+  showToast(`Profil diperbarui: Hi, ${nextName}`);
+});
+
 el.btnExportCsv.addEventListener('click', () => {
   if (state.transactions.length === 0) {
     showToast('Belum ada data untuk di-export');
@@ -994,18 +1113,65 @@ el.btnTheme.addEventListener('click', () => {
   applyTheme(state.theme);
 });
 
-// Mobile tabs
-document.querySelectorAll('.mobile-tab').forEach((tab) => {
-  tab.addEventListener('click', () => {
-    const target = tab.dataset.pane;
-    document.querySelectorAll('.mobile-tab').forEach((t) => {
-      t.classList.toggle('active', t === tab);
-      t.setAttribute('aria-selected', String(t === tab));
-    });
-    el.paneChat.classList.toggle('active', target === 'chat');
-    el.paneDashboard.classList.toggle('active', target === 'dashboard');
+// Mobile tabs helper
+function switchMobilePane(target) {
+  document.querySelectorAll('.mobile-tab').forEach((t) => {
+    const active = t.dataset.pane === target;
+    t.classList.toggle('active', active);
+    t.setAttribute('aria-selected', String(active));
   });
+  el.paneChat.classList.toggle('active', target === 'chat');
+  el.paneDashboard.classList.toggle('active', target === 'dashboard');
+}
+
+document.querySelectorAll('.mobile-tab').forEach((tab) => {
+  tab.addEventListener('click', () => switchMobilePane(tab.dataset.pane));
 });
+
+// Quick Action Shortcuts on Dashboard
+const quickActionsGrid = document.getElementById('quickActionsGrid');
+if (quickActionsGrid) {
+  quickActionsGrid.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-qa]');
+    if (!btn) return;
+    const action = btn.dataset.qa;
+    if (action === 'receipt') {
+      openReceiptModal();
+      return;
+    }
+    const templates = {
+      expense: 'beli ',
+      income: 'terima pemasukan ',
+      transfer: 'pindah  dari bca ke gopay'
+    };
+    switchMobilePane('chat');
+    el.chatInput.value = templates[action] || '';
+    el.chatInput.focus();
+    if (action === 'transfer') {
+      el.chatInput.setSelectionRange(7, 7);
+    }
+    showToast('Lengkapi nominalnya lalu tekan Kirim');
+  });
+}
+
+// Tabbed Analytics Switcher (Donut vs 7-Day Trend)
+const chartTabs = document.getElementById('chartTabs');
+const chartPanelDonut = document.getElementById('chartPanelDonut');
+const chartPanelTrend = document.getElementById('chartPanelTrend');
+if (chartTabs && chartPanelDonut && chartPanelTrend) {
+  chartTabs.addEventListener('click', (e) => {
+    const tab = e.target.closest('[data-chart]');
+    if (!tab) return;
+    const mode = tab.dataset.chart;
+    chartTabs.querySelectorAll('.chart-tab').forEach((t) => {
+      const active = t === tab;
+      t.classList.toggle('active', active);
+      t.setAttribute('aria-selected', String(active));
+    });
+    chartPanelDonut.classList.toggle('hidden', mode !== 'donut');
+    chartPanelTrend.classList.toggle('hidden', mode !== 'trend');
+  });
+}
 
 // Mobile overflow menu (⋮)
 const btnMobileMenu = document.getElementById('btnMobileMenu');
@@ -1061,12 +1227,12 @@ if (btnInstallApp) {
     deferredInstallPrompt = null;
     if (outcome === 'accepted') {
       btnInstallApp.classList.add('hidden');
-      showToast('🎉 CatatSuara berhasil di-install sebagai aplikasi!');
+      showToast('🎉 Catat Pengeluaran berhasil di-install sebagai aplikasi!');
     }
   });
 }
 
 window.addEventListener('appinstalled', () => {
   if (btnInstallApp) btnInstallApp.classList.add('hidden');
-  showToast('🎉 CatatSuara siap dibuka dari menu Aplikasi!');
+  showToast('🎉 Catat Pengeluaran siap dibuka dari menu Aplikasi!');
 });

@@ -109,7 +109,7 @@ export function createDemoState() {
     {
       id: 'msg_welcome',
       role: 'bot',
-      text: 'Halo! Saya asisten CatatSuara. Tekan tombol mikrofon untuk merekam voice note, atau langsung chat santai seperti:\n• "beli kopi 28rb sama roti 15k pake qris"\n• "gajian masuk 8,5jt ke bca"\n• "cek saldo" atau "ringkasan hari ini"',
+      text: 'Halo! Saya asisten Catat Pengeluaran. Tekan tombol mikrofon untuk merekam voice note, atau langsung chat santai seperti:\n• "beli kopi 28rb sama roti 15k pake qris"\n• "gajian masuk 8,5jt ke bca"\n• "cek saldo" atau "ringkasan hari ini"',
       timestamp: daysAgoISO(0, 8, 0)
     },
     {
@@ -133,7 +133,11 @@ export function createDemoState() {
     transactions,
     messages,
     monthlyBudget: 4000000,
-    theme: 'light'
+    theme: 'light',
+    profile: {
+      name: 'Ilham',
+      avatar: null
+    }
   };
 }
 
@@ -150,7 +154,11 @@ export function loadState() {
       transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
       messages: Array.isArray(parsed.messages) ? parsed.messages : [],
       monthlyBudget: Number(parsed.monthlyBudget) || 4000000,
-      theme: parsed.theme === 'dark' ? 'dark' : 'light'
+      theme: parsed.theme === 'dark' ? 'dark' : 'light',
+      profile: {
+        name: (parsed.profile && typeof parsed.profile.name === 'string' && parsed.profile.name.trim()) ? parsed.profile.name.trim() : 'Ilham',
+        avatar: parsed.profile && typeof parsed.profile.avatar === 'string' ? parsed.profile.avatar : null
+      }
     };
   } catch {
     return createDemoState();
@@ -211,7 +219,7 @@ export function exportTransactionsToCSV(transactions, getCategoryLabel) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `catatsuara-laporan-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.download = `catat-pengeluaran-laporan-${new Date().toISOString().slice(0, 10)}.csv`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
@@ -256,7 +264,7 @@ export function computeWalletBalances(transactions) {
 
 export function exportBackupJSON(state) {
   const payload = {
-    app: 'CatatSuara',
+    app: 'Catat Pengeluaran',
     version: 1,
     exportedAt: new Date().toISOString(),
     state
@@ -265,7 +273,7 @@ export function exportBackupJSON(state) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `catatsuara-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = `catat-pengeluaran-backup-${new Date().toISOString().slice(0, 10)}.json`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
@@ -282,6 +290,10 @@ export function parseBackupJSON(rawText) {
     transactions: candidate.transactions,
     messages: Array.isArray(candidate.messages) ? candidate.messages : [],
     monthlyBudget: Number(candidate.monthlyBudget) || 4000000,
-    theme: candidate.theme === 'dark' ? 'dark' : 'light'
+    theme: candidate.theme === 'dark' ? 'dark' : 'light',
+    profile: {
+      name: (candidate.profile && typeof candidate.profile.name === 'string' && candidate.profile.name.trim()) ? candidate.profile.name.trim() : 'Ilham',
+      avatar: candidate.profile && typeof candidate.profile.avatar === 'string' ? candidate.profile.avatar : null
+    }
   };
 }

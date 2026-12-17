@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0d9488" />
+  <meta name="theme-color" content="#7c3aed" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>CatatSuara — Pencatatan Keuangan via Voice Note & Chat</title>
+  <title>Catat Pengeluaran — Pencatatan Keuangan via Voice Note & Chat</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
@@ -21,20 +21,21 @@
     <header class="topbar">
       <div class="brand">
         <div class="brand-logo" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
-            <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-            <line x1="12" x2="12" y1="19" y2="22" />
+          <svg viewBox="0 0 28 28" fill="none">
+            <rect x="3.5" y="6.5" width="21" height="15.5" rx="4.2" stroke="currentColor" stroke-width="2.1" />
+            <path d="M6.5 6.5V5.6C6.5 4.44 7.44 3.5 8.6 3.5H18.4C19.56 3.5 20.5 4.44 20.5 5.6V6.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" opacity="0.72" />
+            <path d="M17.5 11.8H24.5V16.8H17.5C16.12 16.8 15 15.68 15 14.3C15 12.92 16.12 11.8 17.5 11.8Z" fill="rgba(255,255,255,0.22)" stroke="currentColor" stroke-width="1.9" />
+            <circle cx="17.8" cy="14.3" r="1.25" fill="#fde68a" />
           </svg>
         </div>
         <div>
-          <h1 class="brand-title">CatatSuara</h1>
+          <h1 class="brand-title">Catat Pengeluaran</h1>
           <p class="brand-sub">Catat keuangan secepat kirim voice note &amp; chat</p>
         </div>
       </div>
 
       <div class="topbar-actions">
-        <button id="btnInstallApp" class="btn-primary hidden" title="Install CatatSuara sebagai aplikasi di perangkat ini">
+        <button id="btnInstallApp" class="btn-primary hidden" title="Install Catat Pengeluaran sebagai aplikasi di perangkat ini">
           <span>📲 Install App</span>
         </button>
         <div class="desktop-actions" id="moreActionsMenu">
@@ -78,12 +79,12 @@
           <div class="assistant-status">
             <span class="status-dot"></span>
             <div>
-              <h2>Asisten Keuangan</h2>
-              <span class="status-text" id="voiceSupportLabel">Siap mendengarkan (id-ID)</span>
+              <h2>Catat Lewat Chat &amp; Suara</h2>
+              <span class="status-text" id="voiceSupportLabel">Tinggal bicara atau ketik santai saja</span>
             </div>
           </div>
-          <button id="btnSimVoice" class="btn-sim" title="Coba simulasi voice note tanpa mikrofon">
-            🎙️ Simulasi VN
+          <button id="btnSimVoice" class="btn-sim" title="Coba contoh voice note otomatis tanpa mikrofon">
+            🎧 Tes Suara
           </button>
         </div>
 
@@ -91,12 +92,11 @@
 
         <!-- Quick Example Chips -->
         <div class="quick-chips" id="quickChips">
-          <button class="chip" data-text="beli kopi 28rb sama roti 15k pake qris">☕ Kopi + Roti</button>
-          <button class="chip" data-text="pindah 500rb dari bca ke gopay">🔄 Pindah BCA→GoPay</button>
-          <button class="chip" data-text="bonus proyek masuk 750rb ke bca">💰 Bonus 750rb</button>
+          <button class="chip" data-text="beli kopi 28rb sama roti 15k pake qris">☕ Kopi &amp; Roti</button>
+          <button class="chip" data-text="pindah 500rb dari bca ke gopay">🔄 Pindah Saldo</button>
+          <button class="chip" data-text="bonus proyek masuk 750rb ke bca">💰 Tambah Pemasukan</button>
           <button class="chip" data-text="cek pengeluaran makan">🍽️ Cek Makan</button>
-          <button class="chip" data-text="cek dompet">💳 Cek Dompet</button>
-          <button class="chip" data-text="set budget 5jt">🎯 Budget 5jt</button>
+          <button class="chip" data-text="cek saldo">📊 Cek Saldo</button>
         </div>
 
         <!-- Recording Bar (hidden when idle) -->
@@ -149,59 +149,80 @@
       <!-- RIGHT PANE: Financial Dashboard -->
       <section class="pane pane-dashboard" id="paneDashboard" aria-label="Dashboard Keuangan">
         <div class="dash-scroll">
-          <!-- Period Filter -->
-          <div class="dash-top">
-            <h2 class="section-title">Ringkasan Keuangan</h2>
-            <div class="period-pills" id="periodPills">
-              <button class="pill" data-period="today">Hari Ini</button>
-              <button class="pill" data-period="week">7 Hari</button>
-              <button class="pill active" data-period="month">Bulan Ini</button>
-              <button class="pill" data-period="all">Semua</button>
-            </div>
-          </div>
-
-          <!-- KPI Summary Cards -->
-          <div class="kpi-grid">
-            <div class="kpi-card kpi-balance">
-              <span class="kpi-label">Saldo Bersih</span>
-              <strong class="kpi-value mono" id="kpiBalance">Rp0</strong>
-              <span class="kpi-sub" id="kpiTxCount">0 transaksi</span>
-            </div>
-            <div class="kpi-card kpi-income">
-              <span class="kpi-label">Pemasukan</span>
-              <strong class="kpi-value mono" id="kpiIncome">Rp0</strong>
-              <span class="kpi-sub">Total masuk</span>
-            </div>
-            <div class="kpi-card kpi-expense">
-              <span class="kpi-label">Pengeluaran</span>
-              <strong class="kpi-value mono" id="kpiExpense">Rp0</strong>
-              <span class="kpi-sub">Total keluar</span>
-            </div>
-          </div>
-
-          <!-- Smart Insights -->
-          <div class="insights-strip" id="insightsStrip"></div>
-
-          <!-- Multi-Wallet Balances -->
-          <div class="card wallets-card">
-            <div class="card-head">
-              <div>
-                <h3>Saldo per Dompet &amp; Rekening</h3>
-                <p class="card-sub" id="walletFilterHint">Klik dompet untuk memfilter riwayat transaksi</p>
+          <!-- User Profile Greeting -->
+          <div class="profile-banner" id="profileBanner">
+            <div class="profile-left">
+              <button type="button" class="avatar-btn" id="btnAvatarEdit" title="Ubah foto profil" aria-label="Ubah foto profil">
+                <img id="profileAvatarImg" class="avatar-img hidden" alt="Foto profil" />
+                <span id="profileAvatarInitial" class="avatar-initial">I</span>
+                <span class="avatar-cam" aria-hidden="true">📷</span>
+              </button>
+              <div class="profile-info">
+                <h2 class="profile-greeting" id="profileGreeting">Hi, Ilham</h2>
+                <p class="profile-sub">Ringkasan uangmu selalu rapi di sini</p>
               </div>
-              <button id="btnClearWalletFilter" class="btn-link hidden">Tampilkan Semua</button>
             </div>
-            <div class="wallet-grid" id="walletGrid"></div>
+            <button type="button" id="btnEditProfile" class="btn-ghost btn-profile-edit">✏️ Profil</button>
           </div>
 
-          <!-- Monthly Budget Card -->
+          <!-- Period Filter -->
+          <div class="period-pills" id="periodPills">
+            <button class="pill" data-period="today">Hari Ini</button>
+            <button class="pill" data-period="week">7 Hari</button>
+            <button class="pill active" data-period="month">Bulan Ini</button>
+            <button class="pill" data-period="all">Semua</button>
+          </div>
+
+          <!-- Hero Balance & Flow Card -->
+          <div class="hero-balance-card">
+            <div class="hero-top">
+              <div>
+                <span class="hero-label">Saldo Bersih</span>
+                <strong class="hero-value mono" id="kpiBalance">Rp0</strong>
+              </div>
+              <span class="hero-badge" id="kpiTxCount">0 transaksi</span>
+            </div>
+            <div class="hero-split">
+              <div class="hero-metric">
+                <span class="hero-metric-label">↗ Pemasukan</span>
+                <strong class="hero-metric-val mono" id="kpiIncome">Rp0</strong>
+              </div>
+              <div class="hero-divider"></div>
+              <div class="hero-metric">
+                <span class="hero-metric-label">↘ Pengeluaran</span>
+                <strong class="hero-metric-val mono" id="kpiExpense">Rp0</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Action Shortcuts (Easy to understand for first-time users) -->
+          <div class="quick-actions-grid" id="quickActionsGrid">
+            <button type="button" class="qa-btn" data-qa="expense">
+              <span class="qa-icon qa-exp">➖</span>
+              <span>Catat Keluar</span>
+            </button>
+            <button type="button" class="qa-btn" data-qa="income">
+              <span class="qa-icon qa-inc">➕</span>
+              <span>Catat Masuk</span>
+            </button>
+            <button type="button" class="qa-btn" data-qa="transfer">
+              <span class="qa-icon qa-trf">🔄</span>
+              <span>Pindah Saldo</span>
+            </button>
+            <button type="button" class="qa-btn" data-qa="receipt">
+              <span class="qa-icon qa-cam">📷</span>
+              <span>Scan Struk</span>
+            </button>
+          </div>
+
+          <!-- Monthly Budget + Plain-Language Smart Insight -->
           <div class="card budget-card">
             <div class="card-head">
               <div>
-                <h3>Target Budget Bulanan</h3>
-                <p class="card-sub" id="budgetSubtitle">Terpakai 0% dari batas bulanan</p>
+                <h3>Batas Pengeluaran Bulanan</h3>
+                <p class="card-sub" id="budgetSubtitle">Terpakai 0% dari target bulanan</p>
               </div>
-              <button id="btnEditBudget" class="btn-link">Ubah Target</button>
+              <button id="btnEditBudget" class="btn-link">Ubah</button>
             </div>
             <div class="budget-track">
               <div class="budget-fill" id="budgetFill" style="width: 0%"></div>
@@ -210,27 +231,37 @@
               <span id="budgetUsed">Rp0</span>
               <span id="budgetLimit">Rp4.000.000</span>
             </div>
+            <div class="insight-banner" id="insightsStrip"></div>
           </div>
 
-          <!-- Category Donut + 7-Day Trend Grid -->
-          <div class="analytics-grid">
-            <div class="card chart-card">
-              <div class="card-head">
-                <h3>Pengeluaran per Kategori</h3>
+          <!-- Multi-Wallet Balances -->
+          <div class="card wallets-card">
+            <div class="card-head">
+              <div>
+                <h3>Dompet &amp; Rekening</h3>
+                <p class="card-sub" id="walletFilterHint">Tap salah satu untuk lihat riwayatnya</p>
               </div>
+              <button id="btnClearWalletFilter" class="btn-link hidden">Lihat Semua</button>
+            </div>
+            <div class="wallet-grid" id="walletGrid"></div>
+          </div>
+
+          <!-- Clean Tabbed Analytics Card (Donut OR 7-Day Trend) -->
+          <div class="card analytics-card">
+            <div class="card-head analytics-head">
+              <h3>Analisis Keuangan</h3>
+              <div class="chart-tabs" id="chartTabs" role="tablist">
+                <button type="button" class="chart-tab active" data-chart="donut" role="tab" aria-selected="true">🍩 Kategori</button>
+                <button type="button" class="chart-tab" data-chart="trend" role="tab" aria-selected="false">📈 7 Hari</button>
+              </div>
+            </div>
+            <div id="chartPanelDonut" class="chart-panel active">
               <div class="chart-layout">
                 <div id="donutContainer"></div>
                 <div id="legendContainer" class="legend-list"></div>
               </div>
             </div>
-
-            <div class="card trend-card">
-              <div class="card-head">
-                <div>
-                  <h3>Tren 7 Hari Terakhir</h3>
-                  <p class="card-sub">Perbandingan pemasukan &amp; pengeluaran harian</p>
-                </div>
-              </div>
+            <div id="chartPanelTrend" class="chart-panel hidden">
               <div id="trendContainer"></div>
             </div>
           </div>
@@ -341,6 +372,39 @@
           <button type="button" id="btnSubmitReceipt" class="btn-primary">✓ Catat Transaksi Struk</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Edit Profile Modal -->
+  <div class="modal-backdrop hidden" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="profileModalTitle">Ubah Profil</h3>
+        <button id="btnCloseProfile" class="btn-icon-sm" aria-label="Tutup">✕</button>
+      </div>
+      <form id="profileForm" class="modal-form">
+        <div class="profile-modal-avatar-wrap">
+          <div class="avatar-preview-lg">
+            <img id="modalAvatarImg" class="avatar-img hidden" alt="Pratinjau foto profil" />
+            <span id="modalAvatarInitial" class="avatar-initial">I</span>
+          </div>
+          <div class="profile-photo-actions">
+            <input type="file" id="profilePhotoInput" accept="image/*" class="hidden" />
+            <button type="button" id="btnPickProfilePhoto" class="btn-primary">📷 Pilih Foto</button>
+            <button type="button" id="btnRemoveProfilePhoto" class="btn-ghost hidden">Hapus Foto</button>
+          </div>
+        </div>
+
+        <label class="field">
+          <span>Nama Panggilan</span>
+          <input type="text" id="profileNameInput" maxlength="32" placeholder="Contoh: Ilham" required />
+        </label>
+
+        <div class="modal-actions">
+          <button type="button" id="btnCancelProfile" class="btn-ghost">Batal</button>
+          <button type="submit" class="btn-primary">Simpan Profil</button>
+        </div>
+      </form>
     </div>
   </div>
 

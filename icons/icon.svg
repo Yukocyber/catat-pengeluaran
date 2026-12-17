@@ -1,15 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
     <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0f766e" />
-      <stop offset="100%" stop-color="#10b981" />
+      <stop offset="0%" stop-color="#4c1d95" />
+      <stop offset="55%" stop-color="#6d28d9" />
+      <stop offset="100%" stop-color="#8b5cf6" />
     </linearGradient>
+    <radialGradient id="glow" cx="25%" cy="20%" r="65%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </radialGradient>
   </defs>
-  <rect width="512" height="512" rx="112" fill="url(#bg)" />
-  <g fill="none" stroke="#ffffff" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
-    <rect x="200" y="104" width="112" height="176" rx="56" fill="rgba(255,255,255,0.16)" />
-    <path d="M136 240a120 120 0 0 0 240 0" />
-    <line x1="256" y1="360" x2="256" y2="416" />
-    <line x1="196" y1="416" x2="316" y2="416" />
+  <rect width="512" height="512" rx="116" fill="url(#bg)" />
+  <rect width="512" height="512" rx="116" fill="url(#glow)" />
+  <g fill="none" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M138 158v-14c0-20 16-36 36-36h156c20 0 36 16 36 36v14" stroke-width="22" opacity="0.68" />
+    <rect x="96" y="158" width="320" height="232" rx="54" stroke-width="26" fill="rgba(255,255,255,0.08)" />
+    <path d="M312 232h104v84H312c-23.2 0-42-18.8-42-42s18.8-42 42-42z" fill="rgba(255,255,255,0.22)" stroke-width="24" />
+    <circle cx="316" cy="274" r="18" fill="#fde68a" stroke="none" />
   </g>
 </svg>
