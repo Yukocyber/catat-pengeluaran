@@ -109,23 +109,8 @@ export function createDemoState() {
     {
       id: 'msg_welcome',
       role: 'bot',
-      text: 'Halo! Saya asisten Catat Pengeluaran. Tekan tombol mikrofon untuk merekam voice note, atau langsung chat santai seperti:\n• "beli kopi 28rb sama roti 15k pake qris"\n• "gajian masuk 8,5jt ke bca"\n• "cek saldo" atau "ringkasan hari ini"',
+      text: 'Halo! Saya asisten Catat Pengeluaran. Tekan tombol mikrofon untuk merekam suara, atau langsung ketik catatan transaksi kamu di bawah.',
       timestamp: daysAgoISO(0, 8, 0)
-    },
-    {
-      id: 'msg_demo_voice',
-      role: 'user',
-      source: 'voice',
-      durationSec: 4,
-      text: 'makan siang nasi padang 65rb qris',
-      timestamp: daysAgoISO(0, 12, 20)
-    },
-    {
-      id: 'msg_demo_bot',
-      role: 'bot',
-      text: 'Tercatat 1 pengeluaran! Kamu bisa klik kartu di bawah untuk ubah kategori atau nominal.',
-      txIds: ['demo_6'],
-      timestamp: daysAgoISO(0, 12, 20)
     }
   ];
 

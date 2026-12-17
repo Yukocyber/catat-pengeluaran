@@ -177,10 +177,12 @@ function escapeHtml(str) {
 // ==========================================
 // RENDER CHAT
 // ==========================================
+// Render Chat: skip legacy demo/voice user bubbles so VN results stay hidden
 function renderChat() {
   const txById = new Map(state.transactions.map((t) => [t.id, t]));
 
   el.chatStream.innerHTML = state.messages
+    .filter((m) => !(m.role === 'user' && m.source === 'voice') && m.id !== 'msg_demo_bot')
     .map((m) => {
       const isUser = m.role === 'user';
       let bubbleHtml = '';
@@ -471,14 +473,16 @@ function processUserInput(text, { source = 'chat', durationSec = 0, audioUrl = n
     receiptImageMap.set(userMsgId, receiptDataUrl);
   }
 
-  state.messages.push({
-    id: userMsgId,
-    role: 'user',
-    source,
-    durationSec,
-    text: clean,
-    timestamp: new Date().toISOString()
-  });
+  if (source !== 'voice') {
+    state.messages.push({
+      id: userMsgId,
+      role: 'user',
+      source,
+      durationSec,
+      text: clean,
+      timestamp: new Date().toISOString()
+    });
+  }
 
   const result = parseFinancialText(clean, { source });
 
@@ -633,7 +637,6 @@ const recorder = new VoiceNoteRecorder({
   onStart() {
     recSeconds = 0;
     el.recTimer.textContent = '00:00';
-    el.recTranscript.textContent = 'Mendengarkan... coba ucapkan "beli kopi 28rb sama roti 15k qris"';
     el.recordingBar.classList.remove('hidden');
     el.btnMic.classList.add('recording');
     clearInterval(recInterval);
@@ -644,9 +647,7 @@ const recorder = new VoiceNoteRecorder({
       el.recTimer.textContent = `${m}:${s}`;
     }, 1000);
   },
-  onTranscript(text) {
-    if (text) el.recTranscript.textContent = `"${text}"`;
-  },
+  onTranscript() {},
   onLevel(level) {
     setWaveLevel(Math.max(0.15, level));
   },
@@ -764,13 +765,17 @@ el.btnRecCancel.addEventListener('click', () => {
   recorder.cancel();
 });
 
-el.btnSimVoice.addEventListener('click', runSimulatedVoiceNote);
+if (el.btnSimVoice) {
+  el.btnSimVoice.addEventListener('click', runSimulatedVoiceNote);
+}
 
-el.quickChips.addEventListener('click', (e) => {
-  const chip = e.target.closest('.chip');
-  if (!chip) return;
-  processUserInput(chip.dataset.text, { source: 'chat' });
-});
+if (el.quickChips) {
+  el.quickChips.addEventListener('click', (e) => {
+    const chip = e.target.closest('.chip');
+    if (!chip) return;
+    processUserInput(chip.dataset.text, { source: 'chat' });
+  });
+}
 
 el.chatStream.addEventListener('click', (e) => {
   const playBtn = e.target.closest('[data-play-id]');
