@@ -1,7 +1,7 @@
 {
-  "name": "catat-suara",
+  "name": "catat-pengeluaran",
   "version": "1.0.0",
-  "description": "Aplikasi pencatatan keuangan via Voice Note, Chat Bahasa Indonesia, dan Scan Foto Struk (PWA + Desktop App).",
+  "description": "Catat Pengeluaran — Aplikasi pencatatan keuangan via Voice Note, Chat Bahasa Indonesia, dan Scan Foto Struk (PWA & Android APK).",
   "type": "module",
   "scripts": {
     "start": "node server.js",

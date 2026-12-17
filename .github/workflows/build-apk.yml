@@ -1,4 +1,4 @@
-name: Build CatatSuara Android APK
+name: Build Catat Pengeluaran Android APK
 
 on:
   push:
@@ -22,7 +22,7 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Bundle CatatSuara web assets & launcher icons into Android project
+      - name: Bundle Catat Pengeluaran web assets & launcher icons into Android project
         run: |
           mkdir -p android/app/src/main/assets/www
           cp index.html styles.css manifest.webmanifest android/app/src/main/assets/www/
@@ -45,23 +45,26 @@ jobs:
       - name: Prepare APK artifact
         run: |
           mkdir -p dist
-          cp android/app/build/outputs/apk/debug/app-debug.apk dist/CatatSuara-v1.0.0.apk
-          ls -lh dist/CatatSuara-v1.0.0.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/Catat-Pengeluaran-v1.0.0.apk
+          ls -lh dist/Catat-Pengeluaran-v1.0.0.apk
 
       - name: Upload APK workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: CatatSuara-APK
-          path: dist/CatatSuara-v1.0.0.apk
+          name: Catat-Pengeluaran-APK
+          path: dist/Catat-Pengeluaran-v1.0.0.apk
 
       - name: Publish APK to GitHub Releases
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if gh release view v1.0.0 >/dev/null 2>&1; then
-            gh release upload v1.0.0 dist/CatatSuara-v1.0.0.apk --clobber
+            gh release edit v1.0.0 --title "Catat Pengeluaran v1.0.0 (Android APK)" \
+              --notes "File APK siap instal untuk Android (offline WebView bundle bertema Royal Purple dengan dukungan Voice Note, Chat Bahasa Indonesia, Transfer Antar Dompet, Scan Foto Struk, Profil Pengguna, dan Export PDF/CSV)."
+            gh release delete-asset v1.0.0 CatatSuara-v1.0.0.apk --yes || true
+            gh release upload v1.0.0 dist/Catat-Pengeluaran-v1.0.0.apk --clobber
           else
-            gh release create v1.0.0 dist/CatatSuara-v1.0.0.apk \
-              --title "CatatSuara v1.0.0 (Android APK)" \
-              --notes "File APK siap instal untuk Android (offline WebView bundle dengan dukungan Voice Note, Chat Bahasa Indonesia, Transfer Antar Dompet, Scan Foto Struk, dan Export PDF/CSV)."
+            gh release create v1.0.0 dist/Catat-Pengeluaran-v1.0.0.apk \
+              --title "Catat Pengeluaran v1.0.0 (Android APK)" \
+              --notes "File APK siap instal untuk Android (offline WebView bundle bertema Royal Purple dengan dukungan Voice Note, Chat Bahasa Indonesia, Transfer Antar Dompet, Scan Foto Struk, Profil Pengguna, dan Export PDF/CSV)."
           fi
