@@ -2,3 +2,13 @@ node_modules/
 .DS_Store
 Thumbs.db
 *.log
+
+# Environment & secrets
+.env
+.env.*
+*.key
+*.pem
+
+# User financial exports & backups
+catatsuara-backup-*.json
+catatsuara-laporan-*.csv
