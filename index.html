@@ -2,7 +2,7 @@
 <html lang="id" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0d9488" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -33,37 +33,42 @@
         </div>
       </div>
 
-      <!-- Mobile Tabs -->
-      <div class="mobile-tabs" role="tablist">
-        <button class="mobile-tab active" data-pane="chat" role="tab" aria-selected="true">💬 Chat &amp; Suara</button>
-        <button class="mobile-tab" data-pane="dashboard" role="tab" aria-selected="false">📊 Dashboard</button>
-      </div>
-
       <div class="topbar-actions">
         <button id="btnInstallApp" class="btn-primary hidden" title="Install CatatSuara sebagai aplikasi di perangkat ini">
           <span>📲 Install App</span>
         </button>
-        <button id="btnExportPdf" class="btn-ghost" title="Cetak / Simpan Laporan PDF">
-          <span>📄 PDF</span>
-        </button>
-        <button id="btnExportCsv" class="btn-ghost" title="Unduh laporan CSV untuk Excel">
-          <span>⬇ CSV</span>
-        </button>
-        <button id="btnBackupJson" class="btn-ghost" title="Simpan backup data JSON">
-          <span>💾 Backup</span>
-        </button>
-        <button id="btnRestoreJson" class="btn-ghost" title="Pulihkan data dari file JSON">
-          <span>📂 Restore</span>
-        </button>
-        <input type="file" id="restoreFileInput" accept="application/json" class="hidden" />
-        <button id="btnResetDemo" class="btn-ghost" title="Reset ke data contoh">
-          <span>↺ Demo</span>
-        </button>
+        <div class="desktop-actions" id="moreActionsMenu">
+          <button id="btnExportPdf" class="btn-ghost" title="Cetak / Simpan Laporan PDF">
+            <span>📄 PDF</span>
+          </button>
+          <button id="btnExportCsv" class="btn-ghost" title="Unduh laporan CSV untuk Excel">
+            <span>⬇ CSV</span>
+          </button>
+          <button id="btnBackupJson" class="btn-ghost" title="Simpan backup data JSON">
+            <span>💾 Backup</span>
+          </button>
+          <button id="btnRestoreJson" class="btn-ghost" title="Pulihkan data dari file JSON">
+            <span>📂 Restore</span>
+          </button>
+          <input type="file" id="restoreFileInput" accept="application/json" class="hidden" />
+          <button id="btnResetDemo" class="btn-ghost" title="Reset ke data contoh">
+            <span>↺ Demo</span>
+          </button>
+        </div>
         <button id="btnTheme" class="btn-icon" title="Ganti mode terang/gelap" aria-label="Ganti tema">
           <span id="themeIcon">🌙</span>
         </button>
+        <button id="btnMobileMenu" class="btn-icon mobile-menu-btn" title="Menu Export & Backup" aria-label="Menu lainnya" aria-expanded="false">
+          <span>⋮</span>
+        </button>
       </div>
     </header>
+
+    <!-- Mobile Navigation Bar (visible on phones/tablets) -->
+    <nav class="mobile-nav" role="tablist" aria-label="Navigasi tampilan">
+      <button class="mobile-tab active" data-pane="chat" role="tab" aria-selected="true">💬 Chat &amp; Suara</button>
+      <button class="mobile-tab" data-pane="dashboard" role="tab" aria-selected="false">📊 Dashboard</button>
+    </nav>
 
     <!-- Main Split Layout -->
     <main class="main-grid">

@@ -47,13 +47,21 @@
   padding: 0;
 }
 
+html, body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
 body {
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   background: var(--bg-app);
   color: var(--text-main);
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .mono {
@@ -70,6 +78,7 @@ body {
   display: flex;
   flex-direction: column;
   height: 100vh;
+  height: 100dvh;
 }
 
 /* Topbar */
@@ -81,7 +90,7 @@ body {
   padding: 12px 22px;
   background: var(--bg-surface);
   border-bottom: 1px solid var(--border-subtle);
-  z-index: 10;
+  z-index: 50;
 }
 
 .brand {
@@ -121,31 +130,46 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
+  position: relative;
 }
 
-.mobile-tabs {
+.desktop-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mobile-menu-btn {
   display: none;
-  background: var(--bg-subtle);
-  padding: 4px;
-  border-radius: 10px;
-  gap: 4px;
+  font-weight: 800;
+  font-size: 1.15rem;
+}
+
+.mobile-nav {
+  display: none;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 6px 12px;
+  gap: 6px;
 }
 
 .mobile-tab {
-  border: none;
-  background: transparent;
+  flex: 1;
+  border: 1px solid transparent;
+  background: var(--bg-subtle);
   color: var(--text-muted);
   font: inherit;
-  font-size: 0.82rem;
-  font-weight: 600;
-  padding: 6px 12px;
-  border-radius: 7px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  padding: 8px 12px;
+  border-radius: 10px;
   cursor: pointer;
+  transition: all 0.15s ease;
 }
 
 .mobile-tab.active {
-  background: var(--bg-surface);
-  color: var(--text-main);
+  background: var(--accent);
+  color: #fff;
   box-shadow: var(--shadow-sm);
 }
 
@@ -229,14 +253,18 @@ body {
 .main-grid {
   flex: 1;
   display: grid;
-  grid-template-columns: minmax(360px, 46%) 1fr;
+  grid-template-columns: minmax(360px, 46%) minmax(0, 1fr);
   min-height: 0;
+  width: 100%;
+  max-width: 100%;
 }
 
 .pane {
   display: flex;
   flex-direction: column;
   min-height: 0;
+  min-width: 0;
+  max-width: 100%;
 }
 
 /* LEFT PANE: Chat & Voice */
@@ -1462,28 +1490,264 @@ body {
   z-index: 60;
 }
 
-/* Responsive */
+/* Responsive (Tablet & Mobile) */
 @media (max-width: 960px) {
+  .topbar {
+    padding: 10px 14px;
+    padding-top: max(10px, env(safe-area-inset-top));
+    gap: 10px;
+  }
+
+  .brand-logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+
+  .brand-logo svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .brand-title {
+    font-size: 1rem;
+  }
+
   .brand-sub {
     display: none;
   }
-  .mobile-tabs {
+
+  .mobile-nav {
     display: flex;
   }
-  .main-grid {
-    grid-template-columns: 1fr;
+
+  .mobile-menu-btn {
+    display: grid;
   }
+
+  .desktop-actions {
+    display: none;
+    position: fixed;
+    top: 58px;
+    right: 12px;
+    flex-direction: column;
+    align-items: stretch;
+    min-width: 175px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 6px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.22);
+    z-index: 100;
+    gap: 4px;
+  }
+
+  .desktop-actions.open {
+    display: flex;
+  }
+
+  .desktop-actions .btn-ghost {
+    text-align: left;
+    padding: 10px 12px;
+    background: transparent;
+    border-radius: 9px;
+    font-size: 0.86rem;
+    color: var(--text-main);
+  }
+
+  .desktop-actions .btn-ghost:hover {
+    background: var(--bg-subtle);
+  }
+
+  #btnInstallApp {
+    padding: 7px 10px;
+    font-size: 0.78rem;
+  }
+
+  .main-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .pane {
     display: none;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
   }
+
   .pane.active {
     display: flex;
   }
-  .kpi-grid,
+
+  .pane-chat {
+    border-right: none;
+  }
+
+  .pane-header {
+    padding: 10px 14px;
+  }
+
+  .assistant-status h2 {
+    font-size: 0.88rem;
+  }
+
+  .chat-stream {
+    padding: 12px 12px 14px;
+    gap: 11px;
+  }
+
+  .msg {
+    max-width: 92%;
+  }
+
+  .vn-bubble {
+    min-width: 210px;
+  }
+
+  .bot-tx-list {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .quick-chips {
+    padding: 7px 12px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .composer {
+    padding: 8px 10px;
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+    gap: 6px;
+  }
+
+  .composer-input {
+    font-size: 16px;
+    padding: 10px 12px;
+    min-width: 0;
+  }
+
+  .btn-camera,
+  .btn-mic,
+  .btn-send {
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+  }
+
+  .recording-bar {
+    padding: 10px 12px;
+  }
+
+  /* Dashboard mobile layout */
+  .dash-scroll {
+    padding: 14px 12px calc(24px + env(safe-area-inset-bottom));
+    gap: 12px;
+  }
+
+  .dash-top {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .period-pills {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .pill {
+    text-align: center;
+    padding: 7px 4px;
+    font-size: 0.74rem;
+  }
+
+  .kpi-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .kpi-balance {
+    grid-column: 1 / -1;
+  }
+
+  .kpi-card {
+    padding: 13px 14px;
+    border-radius: 14px;
+  }
+
+  .kpi-value {
+    font-size: 1.06rem;
+  }
+
+  .kpi-balance .kpi-value {
+    font-size: 1.32rem;
+  }
+
   .insights-strip {
     grid-template-columns: 1fr;
+    gap: 8px;
   }
+
+  .card {
+    padding: 14px;
+    border-radius: 15px;
+  }
+
+  .wallet-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
   .chart-layout {
     grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .history-head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .history-controls {
+    width: 100%;
+  }
+
+  .search-input {
+    flex: 1;
+    min-width: 0;
+    font-size: 16px;
+  }
+
+  .select-input {
+    font-size: 14px;
+  }
+
+  .field input,
+  .field select,
+  .field textarea {
+    font-size: 16px;
+  }
+
+  .toast {
+    top: auto;
+    bottom: 76px;
+    max-width: calc(100vw - 28px);
+    text-align: center;
+  }
+}
+
+@media (max-width: 420px) {
+  .field-row {
+    grid-template-columns: 1fr;
+  }
+
+  .modal-card {
+    padding: 16px;
+  }
+
+  .gemini-inner {
+    flex-direction: column;
   }
 }

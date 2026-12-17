@@ -1007,6 +1007,27 @@ document.querySelectorAll('.mobile-tab').forEach((tab) => {
   });
 });
 
+// Mobile overflow menu (⋮)
+const btnMobileMenu = document.getElementById('btnMobileMenu');
+const moreActionsMenu = document.getElementById('moreActionsMenu');
+if (btnMobileMenu && moreActionsMenu) {
+  btnMobileMenu.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const isOpen = moreActionsMenu.classList.toggle('open');
+    btnMobileMenu.setAttribute('aria-expanded', String(isOpen));
+  });
+  moreActionsMenu.addEventListener('click', () => {
+    moreActionsMenu.classList.remove('open');
+    btnMobileMenu.setAttribute('aria-expanded', 'false');
+  });
+  document.addEventListener('click', (e) => {
+    if (!moreActionsMenu.contains(e.target) && e.target !== btnMobileMenu) {
+      moreActionsMenu.classList.remove('open');
+      btnMobileMenu.setAttribute('aria-expanded', 'false');
+    }
+  });
+}
+
 // Init
 if (!VoiceNoteRecorder.isSupported()) {
   el.voiceSupportLabel.textContent = 'Mode Chat & Simulasi VN (browser tanpa Web Speech)';
