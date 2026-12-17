@@ -1,138 +1,43 @@
 // LocalStorage persistence, demo dataset, filtering, and CSV export
 
-const STORAGE_KEY = 'catatsuara_v1_state';
+const STORAGE_KEY = 'catat_pengeluaran_v2_state';
+const LEGACY_STORAGE_KEY = 'catatsuara_v1_state';
 
-function daysAgoISO(days, hour = 10, minute = 0) {
-  const now = new Date();
-  const d = new Date(now);
-  d.setDate(d.getDate() - days);
-  d.setHours(hour, minute, 0, 0);
-  if (days === 0 && d.getTime() > now.getTime() - 15 * 60 * 1000) {
-    return new Date(now.getTime() - (hour > 10 ? 30 : 90) * 60 * 1000).toISOString();
-  }
-  return d.toISOString();
+export function createEmptyState(keepProfile = null, keepTheme = 'light') {
+  return {
+    transactions: [],
+    messages: [],
+    monthlyBudget: 4000000,
+    theme: keepTheme === 'dark' ? 'dark' : 'light',
+    profile: {
+      name: (keepProfile && keepProfile.name) ? keepProfile.name : 'Ilham',
+      avatar: (keepProfile && keepProfile.avatar) ? keepProfile.avatar : null
+    }
+  };
 }
 
 export function createDemoState() {
-  const transactions = [
-    {
-      id: 'demo_1',
-      type: 'income',
-      amount: 8500000,
-      category: 'gaji',
-      paymentMethod: 'BCA',
-      title: 'Gajian Bulanan',
-      rawText: 'gajian masuk 8,5jt ke bca',
-      date: daysAgoISO(5, 9, 0),
-      source: 'chat'
-    },
-    {
-      id: 'demo_2',
-      type: 'expense',
-      amount: 350000,
-      category: 'tagihan',
-      paymentMethod: 'BCA',
-      title: 'Token Listrik PLN',
-      rawText: 'bayar token listrik 350rb via bca',
-      date: daysAgoISO(4, 14, 15),
-      source: 'voice'
-    },
-    {
-      id: 'demo_3',
-      type: 'expense',
-      amount: 420000,
-      category: 'tagihan',
-      paymentMethod: 'BCA',
-      title: 'Internet WiFi Bulanan',
-      rawText: 'bayar wifi 420rb',
-      date: daysAgoISO(4, 14, 16),
-      source: 'voice'
-    },
-    {
-      id: 'demo_4',
-      type: 'expense',
-      amount: 45000,
-      category: 'transport',
-      paymentMethod: 'GoPay',
-      title: 'Gojek ke Kantor',
-      rawText: 'gojek ke kantor 45rb pake gopay',
-      date: daysAgoISO(2, 8, 30),
-      source: 'voice'
-    },
-    {
-      id: 'demo_5',
-      type: 'expense',
-      amount: 28000,
-      category: 'makan',
-      paymentMethod: 'QRIS',
-      title: 'Kopi Kenangan',
-      rawText: 'beli kopi kenangan 28rb pake qris',
-      date: daysAgoISO(1, 13, 10),
-      source: 'chat'
-    },
-    {
-      id: 'demo_6',
-      type: 'expense',
-      amount: 65000,
-      category: 'makan',
-      paymentMethod: 'QRIS',
-      title: 'Makan Siang Nasi Padang',
-      rawText: 'makan siang nasi padang 65rb qris',
-      date: daysAgoISO(0, 12, 20),
-      source: 'voice'
-    },
-    {
-      id: 'demo_7',
-      type: 'income',
-      amount: 1200000,
-      category: 'freelance',
-      paymentMethod: 'Mandiri',
-      title: 'Proyek Desain Landing Page',
-      rawText: 'terima bayaran freelance proyek desain 1.2jt transfer mandiri',
-      date: daysAgoISO(1, 17, 45),
-      source: 'chat'
-    },
-    {
-      id: 'demo_8',
-      type: 'expense',
-      amount: 185000,
-      category: 'belanja',
-      paymentMethod: 'ShopeePay',
-      title: 'Belanja Kebutuhan Indomaret',
-      rawText: 'belanja indomaret 185rb shopeepay',
-      date: daysAgoISO(0, 9, 15),
-      source: 'chat'
-    }
-  ];
-
-  const messages = [
-    {
-      id: 'msg_welcome',
-      role: 'bot',
-      text: 'Halo! Saya asisten Catat Pengeluaran. Tekan tombol mikrofon untuk merekam suara, atau langsung ketik catatan transaksi kamu di bawah.',
-      timestamp: daysAgoISO(0, 8, 0)
-    }
-  ];
-
-  return {
-    transactions,
-    messages,
-    monthlyBudget: 4000000,
-    theme: 'light',
-    profile: {
-      name: 'Ilham',
-      avatar: null
-    }
-  };
+  return createEmptyState();
 }
 
 export function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) {
-      const demo = createDemoState();
-      saveState(demo);
-      return demo;
+      // Preserve profile & theme if migrating from v1, but start with clean 0 transactions & 0 chat
+      let migratedProfile = null;
+      let migratedTheme = 'light';
+      try {
+        const oldRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+        if (oldRaw) {
+          const oldParsed = JSON.parse(oldRaw);
+          if (oldParsed && oldParsed.profile) migratedProfile = oldParsed.profile;
+          if (oldParsed && oldParsed.theme === 'dark') migratedTheme = 'dark';
+        }
+      } catch {}
+      const fresh = createEmptyState(migratedProfile, migratedTheme);
+      saveState(fresh);
+      return fresh;
     }
     const parsed = JSON.parse(raw);
     return {
@@ -146,7 +51,7 @@ export function loadState() {
       }
     };
   } catch {
-    return createDemoState();
+    return createEmptyState();
   }
 }
 

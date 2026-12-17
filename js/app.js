@@ -8,7 +8,7 @@ import {
 import {
   loadState,
   saveState,
-  createDemoState,
+  createEmptyState,
   filterTransactionsByPeriod,
   exportTransactionsToCSV,
   computeWalletBalances,
@@ -53,6 +53,8 @@ const el = {
   chatInput: document.getElementById('chatInput'),
   btnMic: document.getElementById('btnMic'),
   btnReceipt: document.getElementById('btnReceipt'),
+  btnClearChat: document.getElementById('btnClearChat'),
+  btnClearHistory: document.getElementById('btnClearHistory'),
   btnSimVoice: document.getElementById('btnSimVoice'),
   quickChips: document.getElementById('quickChips'),
   recordingBar: document.getElementById('recordingBar'),
@@ -180,9 +182,22 @@ function escapeHtml(str) {
 // Render Chat: skip legacy demo/voice user bubbles so VN results stay hidden
 function renderChat() {
   const txById = new Map(state.transactions.map((t) => [t.id, t]));
+  const visibleMessages = state.messages.filter(
+    (m) => !(m.role === 'user' && m.source === 'voice') && m.id !== 'msg_demo_bot'
+  );
 
-  el.chatStream.innerHTML = state.messages
-    .filter((m) => !(m.role === 'user' && m.source === 'voice') && m.id !== 'msg_demo_bot')
+  if (visibleMessages.length === 0) {
+    el.chatStream.innerHTML = `
+      <div class="chat-empty-state">
+        <div class="chat-empty-icon">💬</div>
+        <strong>Mulai Catatan Pertama Kamu</strong>
+        <p>Tekan tombol mikrofon 🎙️ untuk bicara, atau ketik langsung transaksi di bawah.</p>
+      </div>
+    `;
+    return;
+  }
+
+  el.chatStream.innerHTML = visibleMessages
     .map((m) => {
       const isUser = m.role === 'user';
       let bubbleHtml = '';
@@ -1104,12 +1119,43 @@ el.btnExportCsv.addEventListener('click', () => {
   showToast('Laporan CSV berhasil diunduh');
 });
 
+if (el.btnClearChat) {
+  el.btnClearChat.addEventListener('click', () => {
+    if (state.messages.length === 0) {
+      showToast('Riwayat chat sudah bersih');
+      return;
+    }
+    if (!confirm('Hapus semua riwayat chat? Data transaksi di Dashboard tetap aman.')) return;
+    state.messages = [];
+    saveState(state);
+    renderChat();
+    showToast('Riwayat chat dibersihkan');
+  });
+}
+
+if (el.btnClearHistory) {
+  el.btnClearHistory.addEventListener('click', () => {
+    if (state.transactions.length === 0) {
+      showToast('Riwayat transaksi sudah kosong');
+      return;
+    }
+    if (!confirm('Bersihkan semua riwayat transaksi dan mulai ulang dari Rp0?')) return;
+    state.transactions = [];
+    activeWalletFilter = null;
+    saveState(state);
+    renderAll();
+    showToast('Riwayat transaksi dibersihkan dari awal');
+  });
+}
+
 el.btnResetDemo.addEventListener('click', () => {
-  state = createDemoState();
+  if (!confirm('Reset semua riwayat chat dan transaksi dari awal?')) return;
+  state = createEmptyState(state.profile, state.theme);
+  activeWalletFilter = null;
   saveState(state);
   applyTheme(state.theme);
   renderAll();
-  showToast('Data demo dimuat ulang');
+  showToast('Aplikasi diulang bersih dari awal');
 });
 
 el.btnTheme.addEventListener('click', () => {

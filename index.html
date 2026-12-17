@@ -52,8 +52,8 @@
             <span>📂 Restore</span>
           </button>
           <input type="file" id="restoreFileInput" accept="application/json" class="hidden" />
-          <button id="btnResetDemo" class="btn-ghost" title="Reset ke data contoh">
-            <span>↺ Demo</span>
+          <button id="btnResetDemo" class="btn-ghost" title="Reset semua data dari awal">
+            <span>↺ Reset Semua</span>
           </button>
         </div>
         <button id="btnTheme" class="btn-icon" title="Ganti mode terang/gelap" aria-label="Ganti tema">
@@ -83,6 +83,9 @@
               <span class="status-text" id="voiceSupportLabel">Tinggal bicara atau ketik santai saja</span>
             </div>
           </div>
+          <button id="btnClearChat" class="btn-ghost btn-sm-clean" title="Hapus semua riwayat chat">
+            🗑️ Hapus Chat
+          </button>
         </div>
 
         <div class="chat-stream" id="chatStream" aria-live="polite"></div>
@@ -256,7 +259,10 @@
           <!-- Transaction History -->
           <div class="card history-card">
             <div class="card-head history-head">
-              <h3>Riwayat Transaksi</h3>
+              <div class="history-title-row">
+                <h3>Riwayat Transaksi</h3>
+                <button type="button" id="btnClearHistory" class="btn-link btn-link-danger" title="Bersihkan seluruh riwayat transaksi dari awal">🗑️ Bersihkan</button>
+              </div>
               <div class="history-controls">
                 <input type="search" id="searchTx" class="search-input" placeholder="Cari transaksi..." />
                 <select id="filterType" class="select-input" aria-label="Filter tipe transaksi">
