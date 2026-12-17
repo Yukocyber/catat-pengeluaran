@@ -1,0 +1,67 @@
+name: Build CatatSuara Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Bundle CatatSuara web assets & launcher icons into Android project
+        run: |
+          mkdir -p android/app/src/main/assets/www
+          cp index.html styles.css manifest.webmanifest android/app/src/main/assets/www/
+          cp -r js icons android/app/src/main/assets/www/
+
+          mkdir -p android/app/src/main/res/mipmap-xxhdpi android/app/src/main/res/mipmap-xxxhdpi
+          cp icons/icon-192.png android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
+          cp icons/icon-192.png android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png
+          cp icons/icon-512.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          cp icons/icon-512.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Android APK
+        run: gradle -p android assembleDebug --no-daemon
+
+      - name: Prepare APK artifact
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/CatatSuara-v1.0.0.apk
+          ls -lh dist/CatatSuara-v1.0.0.apk
+
+      - name: Upload APK workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CatatSuara-APK
+          path: dist/CatatSuara-v1.0.0.apk
+
+      - name: Publish APK to GitHub Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view v1.0.0 >/dev/null 2>&1; then
+            gh release upload v1.0.0 dist/CatatSuara-v1.0.0.apk --clobber
+          else
+            gh release create v1.0.0 dist/CatatSuara-v1.0.0.apk \
+              --title "CatatSuara v1.0.0 (Android APK)" \
+              --notes "File APK siap instal untuk Android (offline WebView bundle dengan dukungan Voice Note, Chat Bahasa Indonesia, Transfer Antar Dompet, Scan Foto Struk, dan Export PDF/CSV)."
+          fi

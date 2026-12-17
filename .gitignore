@@ -12,3 +12,11 @@ Thumbs.db
 # User financial exports & backups
 catatsuara-backup-*.json
 catatsuara-laporan-*.csv
+
+# Android build outputs
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/assets/www/
+dist/
+release/

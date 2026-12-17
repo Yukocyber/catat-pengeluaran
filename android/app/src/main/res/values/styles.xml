@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.CatatSuara" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">#0d9488</item>
+        <item name="colorPrimaryDark">#0f766e</item>
+        <item name="colorAccent">#10b981</item>
+        <item name="android:statusBarColor">#0f766e</item>
+        <item name="android:windowBackground">#f4f7f6</item>
+    </style>
+</resources>
