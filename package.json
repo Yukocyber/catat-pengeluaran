@@ -1,0 +1,10 @@
+{
+  "name": "catat-suara",
+  "version": "1.0.0",
+  "description": "Aplikasi pencatatan keuangan via Voice Note, Chat Bahasa Indonesia, dan Scan Foto Struk (PWA + Desktop App).",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/parser.test.mjs"
+  }
+}

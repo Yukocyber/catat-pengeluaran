@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0d9488" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>CatatSuara — Pencatatan Keuangan via Voice Note & Chat</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+            <line x1="12" x2="12" y1="19" y2="22" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">CatatSuara</h1>
+          <p class="brand-sub">Catat keuangan secepat kirim voice note &amp; chat</p>
+        </div>
+      </div>
+
+      <!-- Mobile Tabs -->
+      <div class="mobile-tabs" role="tablist">
+        <button class="mobile-tab active" data-pane="chat" role="tab" aria-selected="true">💬 Chat &amp; Suara</button>
+        <button class="mobile-tab" data-pane="dashboard" role="tab" aria-selected="false">📊 Dashboard</button>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btnInstallApp" class="btn-primary hidden" title="Install CatatSuara sebagai aplikasi di perangkat ini">
+          <span>📲 Install App</span>
+        </button>
+        <button id="btnExportPdf" class="btn-ghost" title="Cetak / Simpan Laporan PDF">
+          <span>📄 PDF</span>
+        </button>
+        <button id="btnExportCsv" class="btn-ghost" title="Unduh laporan CSV untuk Excel">
+          <span>⬇ CSV</span>
+        </button>
+        <button id="btnBackupJson" class="btn-ghost" title="Simpan backup data JSON">
+          <span>💾 Backup</span>
+        </button>
+        <button id="btnRestoreJson" class="btn-ghost" title="Pulihkan data dari file JSON">
+          <span>📂 Restore</span>
+        </button>
+        <input type="file" id="restoreFileInput" accept="application/json" class="hidden" />
+        <button id="btnResetDemo" class="btn-ghost" title="Reset ke data contoh">
+          <span>↺ Demo</span>
+        </button>
+        <button id="btnTheme" class="btn-icon" title="Ganti mode terang/gelap" aria-label="Ganti tema">
+          <span id="themeIcon">🌙</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Split Layout -->
+    <main class="main-grid">
+      <!-- LEFT PANE: Chat & Voice Note -->
+      <section class="pane pane-chat active" id="paneChat" aria-label="Chat dan Voice Note Keuangan">
+        <div class="pane-header">
+          <div class="assistant-status">
+            <span class="status-dot"></span>
+            <div>
+              <h2>Asisten Keuangan</h2>
+              <span class="status-text" id="voiceSupportLabel">Siap mendengarkan (id-ID)</span>
+            </div>
+          </div>
+          <button id="btnSimVoice" class="btn-sim" title="Coba simulasi voice note tanpa mikrofon">
+            🎙️ Simulasi VN
+          </button>
+        </div>
+
+        <div class="chat-stream" id="chatStream" aria-live="polite"></div>
+
+        <!-- Quick Example Chips -->
+        <div class="quick-chips" id="quickChips">
+          <button class="chip" data-text="beli kopi 28rb sama roti 15k pake qris">☕ Kopi + Roti</button>
+          <button class="chip" data-text="pindah 500rb dari bca ke gopay">🔄 Pindah BCA→GoPay</button>
+          <button class="chip" data-text="bonus proyek masuk 750rb ke bca">💰 Bonus 750rb</button>
+          <button class="chip" data-text="cek pengeluaran makan">🍽️ Cek Makan</button>
+          <button class="chip" data-text="cek dompet">💳 Cek Dompet</button>
+          <button class="chip" data-text="set budget 5jt">🎯 Budget 5jt</button>
+        </div>
+
+        <!-- Recording Bar (hidden when idle) -->
+        <div class="recording-bar hidden" id="recordingBar">
+          <div class="rec-top">
+            <div class="rec-indicator">
+              <span class="rec-dot"></span>
+              <span id="recTimer" class="mono">00:00</span>
+            </div>
+            <div class="rec-waves" id="recWaves" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div class="rec-actions">
+              <button id="btnRecCancel" class="btn-rec-cancel" title="Batalkan rekaman">✕</button>
+              <button id="btnRecSend" class="btn-rec-send" title="Kirim voice note">✓ Kirim</button>
+            </div>
+          </div>
+          <div class="rec-transcript" id="recTranscript">Mendengarkan suara kamu... coba ucapkan "beli makan siang 35 ribu qris"</div>
+        </div>
+
+        <!-- Chat Input Bar -->
+        <form class="composer" id="chatForm">
+          <button type="button" id="btnReceipt" class="btn-camera" title="Scan Foto Struk Belanja" aria-label="Scan Foto Struk">
+            📷
+          </button>
+          <input
+            type="text"
+            id="chatInput"
+            class="composer-input"
+            placeholder='Ketik santai: "makan bakso 25rb" atau "pindah 500rb dari bca ke gopay"...'
+            autocomplete="off"
+          />
+          <button type="button" id="btnMic" class="btn-mic" title="Rekam Voice Note (Bahasa Indonesia)" aria-label="Rekam Voice Note">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+              <line x1="12" x2="12" y1="19" y2="22" />
+            </svg>
+          </button>
+          <button type="submit" class="btn-send" title="Kirim chat" aria-label="Kirim">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13" />
+              <polygon points="22 2 15 22 11 13 2 9 22 2" />
+            </svg>
+          </button>
+        </form>
+      </section>
+
+      <!-- RIGHT PANE: Financial Dashboard -->
+      <section class="pane pane-dashboard" id="paneDashboard" aria-label="Dashboard Keuangan">
+        <div class="dash-scroll">
+          <!-- Period Filter -->
+          <div class="dash-top">
+            <h2 class="section-title">Ringkasan Keuangan</h2>
+            <div class="period-pills" id="periodPills">
+              <button class="pill" data-period="today">Hari Ini</button>
+              <button class="pill" data-period="week">7 Hari</button>
+              <button class="pill active" data-period="month">Bulan Ini</button>
+              <button class="pill" data-period="all">Semua</button>
+            </div>
+          </div>
+
+          <!-- KPI Summary Cards -->
+          <div class="kpi-grid">
+            <div class="kpi-card kpi-balance">
+              <span class="kpi-label">Saldo Bersih</span>
+              <strong class="kpi-value mono" id="kpiBalance">Rp0</strong>
+              <span class="kpi-sub" id="kpiTxCount">0 transaksi</span>
+            </div>
+            <div class="kpi-card kpi-income">
+              <span class="kpi-label">Pemasukan</span>
+              <strong class="kpi-value mono" id="kpiIncome">Rp0</strong>
+              <span class="kpi-sub">Total masuk</span>
+            </div>
+            <div class="kpi-card kpi-expense">
+              <span class="kpi-label">Pengeluaran</span>
+              <strong class="kpi-value mono" id="kpiExpense">Rp0</strong>
+              <span class="kpi-sub">Total keluar</span>
+            </div>
+          </div>
+
+          <!-- Smart Insights -->
+          <div class="insights-strip" id="insightsStrip"></div>
+
+          <!-- Multi-Wallet Balances -->
+          <div class="card wallets-card">
+            <div class="card-head">
+              <div>
+                <h3>Saldo per Dompet &amp; Rekening</h3>
+                <p class="card-sub" id="walletFilterHint">Klik dompet untuk memfilter riwayat transaksi</p>
+              </div>
+              <button id="btnClearWalletFilter" class="btn-link hidden">Tampilkan Semua</button>
+            </div>
+            <div class="wallet-grid" id="walletGrid"></div>
+          </div>
+
+          <!-- Monthly Budget Card -->
+          <div class="card budget-card">
+            <div class="card-head">
+              <div>
+                <h3>Target Budget Bulanan</h3>
+                <p class="card-sub" id="budgetSubtitle">Terpakai 0% dari batas bulanan</p>
+              </div>
+              <button id="btnEditBudget" class="btn-link">Ubah Target</button>
+            </div>
+            <div class="budget-track">
+              <div class="budget-fill" id="budgetFill" style="width: 0%"></div>
+            </div>
+            <div class="budget-foot mono">
+              <span id="budgetUsed">Rp0</span>
+              <span id="budgetLimit">Rp4.000.000</span>
+            </div>
+          </div>
+
+          <!-- Category Donut + 7-Day Trend Grid -->
+          <div class="analytics-grid">
+            <div class="card chart-card">
+              <div class="card-head">
+                <h3>Pengeluaran per Kategori</h3>
+              </div>
+              <div class="chart-layout">
+                <div id="donutContainer"></div>
+                <div id="legendContainer" class="legend-list"></div>
+              </div>
+            </div>
+
+            <div class="card trend-card">
+              <div class="card-head">
+                <div>
+                  <h3>Tren 7 Hari Terakhir</h3>
+                  <p class="card-sub">Perbandingan pemasukan &amp; pengeluaran harian</p>
+                </div>
+              </div>
+              <div id="trendContainer"></div>
+            </div>
+          </div>
+
+          <!-- Transaction History -->
+          <div class="card history-card">
+            <div class="card-head history-head">
+              <h3>Riwayat Transaksi</h3>
+              <div class="history-controls">
+                <input type="search" id="searchTx" class="search-input" placeholder="Cari transaksi..." />
+                <select id="filterType" class="select-input" aria-label="Filter tipe transaksi">
+                  <option value="all">Semua</option>
+                  <option value="expense">Pengeluaran</option>
+                  <option value="income">Pemasukan</option>
+                  <option value="transfer">Transfer</option>
+                </select>
+              </div>
+            </div>
+            <div class="tx-list" id="txList"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Edit Transaction Modal -->
+  <div class="modal-backdrop hidden" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="editModalTitle">Ubah Transaksi</h3>
+        <button id="btnCloseModal" class="btn-icon-sm" aria-label="Tutup">✕</button>
+      </div>
+      <form id="editForm" class="modal-form">
+        <input type="hidden" id="editId" />
+        <label class="field">
+          <span>Judul / Deskripsi</span>
+          <input type="text" id="editTitle" required />
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span>Tipe</span>
+            <select id="editType">
+              <option value="expense">Pengeluaran</option>
+              <option value="income">Pemasukan</option>
+              <option value="transfer">Transfer Dompet</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Nominal (Rp)</span>
+            <input type="number" id="editAmount" min="1" step="1" required class="mono" />
+          </label>
+        </div>
+        <div class="field-row">
+          <label class="field">
+            <span>Kategori</span>
+            <select id="editCategory"></select>
+          </label>
+          <label class="field">
+            <span>Metode Pembayaran</span>
+            <select id="editPayment"></select>
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="btnDeleteInModal" class="btn-danger">Hapus</button>
+          <div class="modal-actions-right">
+            <button type="button" id="btnCancelModal" class="btn-ghost">Batal</button>
+            <button type="submit" class="btn-primary">Simpan Perubahan</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Scan Receipt Modal -->
+  <div class="modal-backdrop hidden" id="receiptModal" role="dialog" aria-modal="true" aria-labelledby="receiptModalTitle">
+    <div class="modal-card modal-wide">
+      <div class="modal-head">
+        <h3 id="receiptModalTitle">📷 Scan Foto Struk Belanja</h3>
+        <button id="btnCloseReceipt" class="btn-icon-sm" aria-label="Tutup">✕</button>
+      </div>
+      <div class="receipt-body">
+        <div class="receipt-upload-bar">
+          <input type="file" id="receiptFileInput" accept="image/*" class="hidden" />
+          <button type="button" id="btnChooseReceiptFile" class="btn-primary">📁 Pilih / Ambil Foto Struk</button>
+          <button type="button" id="btnSampleReceipt" class="btn-ghost">🧾 Coba Contoh Struk</button>
+        </div>
+
+        <div class="receipt-preview-wrap hidden" id="receiptPreviewWrap">
+          <img id="receiptPreviewImg" alt="Pratinjau foto struk" />
+        </div>
+
+        <label class="field">
+          <span>Hasil Baca Struk (bisa diedit sebelum dicatat)</span>
+          <textarea id="receiptExtractedText" rows="3" placeholder='Contoh: "kopi susu 24rb, roti coklat 15rb pake qris"'></textarea>
+        </label>
+
+        <details class="gemini-box">
+          <summary>✨ Baca Otomatis Pakai Gemini Vision AI (Opsional)</summary>
+          <div class="gemini-inner">
+            <input type="password" id="geminiApiKeyInput" placeholder="Masukkan Gemini API Key (tersimpan lokal di browser)" />
+            <button type="button" id="btnGeminiOcr" class="btn-ghost">🔍 Scan dengan AI</button>
+          </div>
+          <p class="muted-note">Tanpa API key pun kamu tetap bisa unggah foto struk &amp; catat cepat atau uji dengan Contoh Struk.</p>
+        </details>
+
+        <div class="modal-actions">
+          <button type="button" id="btnCancelReceipt" class="btn-ghost">Batal</button>
+          <button type="button" id="btnSubmitReceipt" class="btn-primary">✓ Catat Transaksi Struk</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
